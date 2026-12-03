@@ -13,6 +13,186 @@
     <link rel="manifest" href="./manifest.json">
     <link rel="stylesheet" href="style.css?v=20261013-04">
     <script src="script.js?v=20261013-05"></script>
+    <style>
+.app-guide-menu {
+    width: min(440px, calc(100% - 32px));
+    max-height: 85vh;
+    padding: 18px;
+    border: 1px solid #cdc3dc;
+    border-radius: 16px;
+    color: #292139;
+    background: #fff;
+}
+
+.app-guide-menu::backdrop {
+    background: rgb(27 20 39 / 48%);
+}
+
+.app-guide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.app-guide-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.app-guide-header button,
+.app-guide-actions button {
+    min-height: 42px;
+    border: 1px solid #cdc3dc;
+    border-radius: 8px;
+    background: #f8f5fc;
+    color: #392455;
+    cursor: pointer;
+}
+
+.app-guide-header button {
+    min-width: 42px;
+    font-size: 1.3rem;
+}
+
+#medGuideHighlight,
+.app-guide-card {
+    box-sizing: border-box;
+    position: fixed;
+    z-index: 10030;
+}
+
+#medGuideHighlight {
+    pointer-events: none;
+    border: 3px solid #7143a6;
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.app-guide-card {
+    width: 360px;
+    padding: 12px;
+    border: 1px solid #a18ab7;
+    border-radius: 12px;
+    color: #292139;
+    background: #fff;
+    box-shadow: 0 5px 20px rgb(41 33 57 / 25%);
+    overflow: auto;
+}
+
+.app-guide-card[data-side] {
+    overflow: visible;
+}
+
+.app-guide-card[data-side]::before {
+    position: absolute;
+    left: calc(var(--guide-arrow) - 7px);
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    content: "";
+    transform: rotate(45deg);
+}
+
+.app-guide-card[data-side="below"]::before {
+    top: -8px;
+    border-top: 1px solid #a18ab7;
+    border-left: 1px solid #a18ab7;
+}
+
+.app-guide-card[data-side="above"]::before {
+    bottom: -8px;
+    border-right: 1px solid #a18ab7;
+    border-bottom: 1px solid #a18ab7;
+}
+
+#medGuideProgress {
+    margin: 0 0 6px;
+    color: #593883;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+#medGuideInstruction {
+    margin: 0 0 12px;
+    font-size: .92rem;
+    line-height: 1.5;
+}
+
+.app-guide-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.app-guide-actions button {
+    padding: 4px 1px;
+    font-size: .82rem;
+}
+
+#medGuideNext {
+    border-color: #674091;
+    color: #fff;
+    background: #674091;
+}
+
+.app-guide-actions button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+@media print {
+    #medGuideLayer,
+    #medGuideMenu {
+        display: none !important;
+    }
+}
+
+#home .header-quiz-area {
+    flex-direction: column;
+    gap: 6px;
+    padding-block: 8px;
+}
+
+#medGuideOpen {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    border: 1px solid #cdb59b;
+    border-radius: 12px;
+    background: #fff9f0;
+    color: #61452d;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+#medGuideTopics {
+    display: grid;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+#medGuideTopics button {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #cdc3dc;
+    border-radius: 8px;
+    background: #f8f5fc;
+    color: #392455;
+    text-align: left;
+    font: inherit;
+}
+
+#medGuideLayer[hidden], #medGuideHighlight[hidden] {
+    display: none;
+}
+    </style>
 </head>
 
 <body>
@@ -45,6 +225,8 @@
                             role="switch">
                         <span class="token-switch" aria-hidden="true"></span>
                     </label>
+                    <button id="medGuideOpen" type="button" aria-label="アプリの使い方ガイド"
+                        aria-haspopup="dialog">？</button>
                 </div>
             </header>
 
@@ -521,6 +703,31 @@
         </div>
     </div>
 
+
+    <dialog id="medGuideMenu" class="app-guide-menu" aria-labelledby="medGuideTitle">
+        <form method="dialog">
+            <div class="app-guide-header">
+                <h2 id="medGuideTitle">アプリの使い方ガイド</h2>
+                <button type="submit" aria-label="ガイドを閉じる">×</button>
+            </div>
+        </form>
+        <div id="medGuideTopics"></div>
+    </dialog>
+
+    <div id="medGuideLayer" hidden>
+        <div id="medGuideHighlight" aria-hidden="true" hidden></div>
+        <aside class="app-guide-card" aria-label="操作ガイド">
+            <div role="status" aria-atomic="true">
+                <p id="medGuideProgress"></p>
+                <p id="medGuideInstruction"></p>
+            </div>
+            <div class="app-guide-actions">
+                <button type="button" id="medGuideBack">戻る</button>
+                <button type="button" id="medGuideNext">次へ</button>
+            </div>
+        </aside>
+    </div>
+
     <!-- OCRライブラリ -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
@@ -529,6 +736,252 @@
     <script src="https://kotom0919.github.io/App-menu/app-menu.js?v=4"></script>
 
     <script defer src="https://kotom0919.github.io/App-menu/notices.js"></script>
+    <script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const opener = byId("medGuideOpen");
+  const menu = byId("medGuideMenu");
+  const layer = byId("medGuideLayer");
+  const outline = byId("medGuideHighlight");
+  const card = layer.querySelector(".app-guide-card");
+  const previous = byId("medGuideBack");
+  const next = byId("medGuideNext");
+  const modal = byId("modal");
+  const modalBody = byId("modalBody");
+
+  const topics = [
+    { title: "薬の登録方法", steps: [
+      ["home", '[onclick="openNewDrugForm()"]', "ホームの「お薬の管理」から「登録」を押します。"],
+      ["drugform", "#drugName", "薬剤名と規格を、処方内容どおりに入力します。画像から入力する場合は、上の「画像からお薬を読み取る」で画像を選び、読み取った内容を確認します。"],
+      ["drugform", "#drugType", "定期薬か頓服薬かを選びます。定期薬は処方日数と服薬タイミングを、頓服薬は処方数と服薬タイミングを入力します。"],
+      ["drugform", "#remaining", "初期残数は、定期薬では処方日数と1日の服薬回数、頓服薬では処方数をもとに計算されます。表示された残数を確認します。"],
+      ["drugform", '#drugForm button[type="submit"]', "「処方日を入力して登録」を押します。実際の処方日を入力し、確認画面で内容を見直してから登録します。"]
+    ]},
+    { title: "服薬チェック", steps: [
+      ["home", "#slots button", "ホームの「服薬記録」から、実際に服薬したタイミングのボタンを押します。ボタンは現在のお薬の登録内容から自動で表示されます。"],
+      ["home", "#slots button", "確認画面では、実際に服薬した薬だけチェックを残し、「服薬を確定する」を押します。確定した薬は記録され、アプリ上の残数が1減ります。"]
+    ]},
+    { title: "登録した薬の確認・編集", steps: [
+      ["home", '[onclick="showPage(\'drugs\')"]', "ホームの「お薬の管理」から「確認」を押します。"],
+      ["drugs", "#currentDrugsButton", "「現在のお薬」と「過去のお薬」を切り替えて確認できます。期間や薬剤名で絞り込むこともできます。"],
+      ["drugs", "#drugListHeading", "一覧を横にスクロールすると、処方日や残数、右端の「操作」欄を確認できます。変更したい薬の「編集」を押し、修正後に処方日と登録内容を確認します。"]
+    ]},
+    { title: "服薬記録の確認", steps: [
+      ["home", '[onclick="showPage(\'history\')"]', "服薬記録の「記録を確認する」を押すと、服薬記録一覧を開けます。"],
+      ["history", "#historyStart", "期間や薬剤名の一部を指定し、「検索する」を押して絞り込みます。「クリア」で条件を消せます。"],
+      ["history", "#historySearchCount, #historyList", "検索条件に合う記録が下に表示されます。誤ってつけた記録は、その記録の「取り消し」から修正できます。"]
+    ]},
+    { title: "クイズのやり方", steps: [
+      ["home", '#tokenHome button', "ホームの「クイズを開く」を押します。クイズが表示されない場合は、問題の読み込み状況を確認してください。"],
+      ["quiz", "#tokenRevealButton", "黒塗りの問題文は、1ptでランダムに1文字開示できます。服薬記録をつけると、記録した薬剤1種類につき1ptが加算されます。"],
+      ["quiz", '#tokenAnswerArea:not([hidden]) #tokenAnswerButton, #tokenSolution:not([hidden]) button', "答えを入力して「回答する」を押すと、1ptを使って回答できます。正解すると、解説を確認して次の問題へ進めます。"]
+    ]},
+    { title: "アプリをシェア", steps: [
+      ["home", '[onclick="openShareDialog()"]', "ホームの「アプリを共有」を押します。"],
+      ["home", "#modalBody button", "「URLをコピー」でアプリのリンクをコピーし、LINEやメールなどに貼り付けて送れます。", "share"],
+      ["home", "#modalBody .share-qr", "別の端末でQRコードを読み取ると、同じアプリを開けます。共有するのはアプリのリンクです。", "share"]
+    ]},
+    { title: "データの移動", steps: [
+      ["home", '[onclick="openTransferDialog()"]', "ホームの「データ移行」を押します。"],
+      ["home", "#modalBody button", "旧端末で「データを書き出す」を押し、JSONファイルを保存します。クラウドストレージなどで新しい端末に移せます。", "transfer"],
+      ["home", '#modalBody input[type="file"]', "新端末で「データ移行」を開き、「データを読み込む」でJSONファイルを選びます。確認後、新端末のデータはバックアップの内容で置き換わります。", "transfer"]
+    ]},
+    { title: "メモ", steps: [
+      ["home", "#quickMemo", "ホームの「メモ」に内容を入力します。背景色は上の「背景色」から選べます。"],
+      ["home", '[onclick="addMemo(\'quickMemo\')"]', "「追加」を押すとメモを保存できます。"],
+      ["home", '[onclick="showPage(\'memos\')"]', "「メモ一覧へ」を押すと、保存したメモを確認できます。"],
+      ["memos", '#memos .toolbar button:last-child', "「表示期間 開／閉」で期間の入力欄を開き、日付を選んで「表示」を押すと絞り込めます。各メモの「編集」から内容を修正できます。"],
+      ["memos", "#listMemo", "メモ一覧の下からも、背景色を選んで新しいメモを追加できます。"]
+    ]}
+  ];
+
+  const guidedDialogs = {
+    share: ["アプリを共有", "openShareDialog"],
+    transfer: ["データ移行", "openTransferDialog"]
+  };
+  let topic;
+  let step = 0;
+  let target;
+  let frame = 0;
+
+  function findVisible(selector) {
+    return [...document.querySelectorAll(selector)].find(el => el.getClientRects().length);
+  }
+
+  function refresh() {
+    if (!topic) return;
+    const [page, selector, description, dialog] = topic.steps[step];
+    const visibleModal = !modal.classList.contains("hidden");
+    const selectorInModal = topic === topics[0]
+      ? "#registrationPrescriptionDate, #modalBody .orange"
+      : topic === topics[1]
+        ? "#modalBody .medicationItem input, #modalBody .orange"
+        : "";
+    target = visibleModal && selectorInModal
+      ? findVisible(selectorInModal) || findVisible(selector)
+      : findVisible(selector);
+    if (!target && topic === topics[1]) target = findVisible(".medication-record-heading h2");
+    if (!target && page === "home" && topic === topics[4]) target = opener;
+    const parent = visibleModal ? modal : document.body;
+    if (layer.parentElement !== parent) parent.append(layer);
+    byId("medGuideProgress").textContent = topic.title + "　" + (step + 1) + " / " + topic.steps.length;
+    byId("medGuideInstruction").textContent = page === "quiz" && !byId("quiz").classList.contains("active")
+      ? description + " クイズ画面を開けない場合も、このガイドで手順を確認できます。"
+      : description;
+    next.textContent = step === topic.steps.length - 1 ? "完了" : "次へ";
+    if (!target && dialog && visibleModal) target = modalBody;
+    schedulePosition();
+  }
+
+  function showStep(index) {
+    step = index;
+    const [page, , , dialog] = topic.steps[step];
+    const modalOpen = !modal.classList.contains("hidden");
+    if (!dialog && modalOpen && guidedDialogs[topic.steps[step + 1]?.[3]]?.[0] === byId("modalTitle").textContent) {
+      window.closeModal();
+    }
+    if (!byId(page).classList.contains("active")) window.showPage(page);
+    if (dialog && (!modalOpen || byId("modalTitle").textContent !== guidedDialogs[dialog][0])) {
+      window[guidedDialogs[dialog][1]]();
+    }
+    layer.hidden = false;
+    refresh();
+    target?.scrollIntoView({block: "center", inline: "nearest", behavior: "instant"});
+    next.focus({preventScroll: true});
+  }
+
+  function finish() {
+    topic = null;
+    target = null;
+    layer.hidden = true;
+    document.body.append(layer);
+    if (!modal.classList.contains("hidden")) modal.querySelector('.toolbar button')?.focus({preventScroll: true});
+    else (findVisible("#medGuideOpen") || document.querySelector('.page.active [onclick="showPage(\'home\')"]'))?.focus({preventScroll: true});
+  }
+
+  const buttons = byId("medGuideTopics");
+  topics.forEach(item => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = item.title;
+    button.addEventListener("click", () => {
+      menu.close();
+      topic = item;
+      showStep(0);
+    });
+    buttons.append(button);
+  });
+
+  opener.addEventListener("click", () => {
+    if (topic) finish();
+    menu.showModal();
+  });
+
+  previous.addEventListener("click", () => {
+    if (step > 0) showStep(step - 1);
+    else {
+      finish();
+      if (!modal.classList.contains("hidden")) window.closeModal();
+      menu.showModal();
+    }
+  });
+
+  next.addEventListener("click", () => {
+    if (step === topic.steps.length - 1) finish();
+    else showStep(step + 1);
+  });
+
+  document.addEventListener("click", event => {
+    const homeButton = event.target.closest('[onclick="showPage(\'home\')"]');
+    if (topic && homeButton) finish();
+  });
+
+  const observer = new MutationObserver(() => {
+    if (!topic) return;
+    const current = topic.steps[step];
+    const following = topic.steps[step + 1];
+    const checkingMedication = topic === topics[1] && step === 0 &&
+      !modal.classList.contains("hidden") && modalBody.querySelector(".medicationItem");
+    if (checkingMedication || (following && ((following[0] !== current[0] && byId(following[0]).classList.contains("active")) ||
+      (following[3] && !current[3] && !modal.classList.contains("hidden") &&
+        byId("modalTitle").textContent === guidedDialogs[following[3]][0])))) {
+      showStep(step + 1);
+    } else {
+      refresh();
+    }
+  });
+  document.querySelectorAll(".page").forEach(page => observer.observe(page, {attributes: true, attributeFilter: ["class"]}));
+  observer.observe(modal, {attributes: true, attributeFilter: ["class"]});
+  observer.observe(modalBody, {childList: true});
+
+  document.addEventListener("keydown", event => {
+    if (topic && event.key === "Escape") {
+      event.preventDefault();
+      finish();
+    }
+  });
+
+  window.addEventListener("scroll", schedulePosition, {capture: true, passive: true});
+  window.addEventListener("resize", schedulePosition);
+  window.visualViewport?.addEventListener("resize", schedulePosition);
+  window.visualViewport?.addEventListener("scroll", schedulePosition);
+
+  function position() {
+      frame = 0;
+      if (!topic) return;
+
+      const viewport = window.visualViewport;
+      const left = viewport?.offsetLeft ?? 0;
+      const top = viewport?.offsetTop ?? 0;
+      const width = viewport?.width ?? window.innerWidth;
+      const height = viewport?.height ?? window.innerHeight;
+      const right = left + width;
+      const bottom = top + height;
+      const gap = 12;
+      card.style.maxWidth = Math.max(0, width - 2 * gap) + "px";
+      card.style.maxHeight = Math.max(0, height - 2 * gap) + "px";
+      const rect = target?.getBoundingClientRect();
+      const visible = rect && rect.width && rect.height &&
+          rect.bottom > top && rect.top < bottom && rect.right > left && rect.left < right;
+      const cardWidth = card.offsetWidth;
+      const cardHeight = card.offsetHeight;
+
+      outline.hidden = !visible;
+      card.removeAttribute("data-side");
+      let x = right - cardWidth - gap;
+      let y = bottom - cardHeight - gap;
+      if (visible) {
+          const x1 = Math.max(left + 4, rect.left - 3);
+          const y1 = Math.max(top + 4, rect.top - 3);
+          const x2 = Math.min(right - 4, rect.right + 3);
+          const y2 = Math.min(bottom - 4, rect.bottom + 3);
+          Object.assign(outline.style, {
+              left: x1 + "px", top: y1 + "px",
+              width: Math.max(0, x2 - x1) + "px", height: Math.max(0, y2 - y1) + "px"
+          });
+          const center = (x1 + x2) / 2;
+          x = Math.max(left + gap, Math.min(center - cardWidth / 2, x));
+          card.style.setProperty("--guide-arrow", Math.max(16, Math.min(center - x, cardWidth - 16)) + "px");
+          if (y2 + gap + cardHeight <= bottom - gap) {
+              y = y2 + gap;
+              card.dataset.side = "below";
+          } else if (y1 - gap - cardHeight >= top + gap) {
+              y = y1 - gap - cardHeight;
+              card.dataset.side = "above";
+          } else if (y1 - top > bottom - y2) {
+              y = top + gap;
+          }
+      }
+      card.style.left = x + "px";
+      card.style.top = Math.max(top + gap, y) + "px";
+  }
+
+  function schedulePosition() {
+      if (topic && !frame) frame = requestAnimationFrame(position);
+  }
+
+})();
+    </script>
 </body>
 
 </html>
